@@ -4,17 +4,48 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 
+/**
+ * Головний клас серверної частини чат-застосунку.
+ * Відповідає за прийом клієнтів, створення потоків для їх обробки
+ * та підтримку списку активних користувачів.
+ */
 public class ChatServer {
-
+    /**
+     * Список активних клієнтських сокетів
+     */
     ArrayList clientSockets = new ArrayList();
+
+    /**
+     * Список імен користувачів
+     */
     ArrayList usernames = new ArrayList();
+    /**
+     * Серверний сокет
+     */
     ServerSocket serverSocket;
+    /**
+     * Тимчасовий клієнтський сокет
+     */
     Socket socket;
 
+    /**
+     * Порт для з’єднання
+     */
     public final static int SERVER_PORT = 10;
+
+    /**
+     * Службове повідомлення для оновлення списку користувачів
+     */
     public final static String UPDATE_USERS_LIST = "updateuserslist:";
+
+    /**
+     * Службове повідомлення для виходу користувача
+     */
     public final static String LOGOUT_COMMAND = "@@logoutme@@:";
 
+    /**
+     * Конструктор, який запускає сервер та приймає нові підключення.
+     */
     public ChatServer() {
         try {
             serverSocket = new ServerSocket(SERVER_PORT);
@@ -31,6 +62,9 @@ public class ChatServer {
         }
     }
 
+    /**
+     * Точка входу для запуску серверної частини.
+     */
     public static void main(String[] args) {
         new ChatServer();
     }

@@ -10,22 +10,65 @@ import java.util.Vector;
  */
 public class ClientListener implements Runnable {
 
-    /** Вхідний потік даних */
-    DataInputStream dis;
+    /**
+     * Вхідний потік даних.
+     */
+    private DataInputStream dis;
 
-    /** Клієнтський інтерфейс */
-    ChatClient client;
+    /**
+     * Клієнтський інтерфейс.
+     */
+    private ChatClient client;
+
+
 
     /**
      * Конструктор слухача.
-     * @param dis вхідний потік даних
-     * @param client клієнтський інтерфейс
+     *
+     * @param newDataInputStream    вхідний потік даних
+     * @param newClient клієнтський інтерфейс
      */
-    ClientListener(DataInputStream dis, ChatClient client) {
-        this.dis = dis;
-        this.client = client;
+    ClientListener(final DataInputStream newDataInputStream,
+                   final ChatClient newClient) {
+        this.dis = newDataInputStream;
+        this.client = newClient;
     }
 
+    /**
+     * Повертає вхідний потік даних.
+     *
+     * @return вхідний потік даних
+     */
+    public DataInputStream getDis() {
+        return dis;
+    }
+
+    /**
+     * Встановлює вхідний потік даних.
+     *
+     * @param newDis новий вхідний потік даних
+     */
+    public void setDis(final DataInputStream newDis) {
+        this.dis = newDis;
+    }
+
+    /**
+     * Повертає клієнтський інтерфейс.
+     *
+     * @return клієнтський інтерфейс
+     */
+    public ChatClient getClient() {
+        return client;
+    }
+
+    /**
+     * Встановлює клієнтський інтерфейс.
+     *
+     * @param newClient новий клієнтський інтерфейс
+     */
+    public void setClient(final ChatClient newClient) {
+        this.client = newClient;
+    }
     /**
      * Основний метод потоку: слухає повідомлення від сервера.
      */
@@ -34,37 +77,44 @@ public class ClientListener implements Runnable {
         do {
             try {
                 s2 = dis.readUTF();
-                if (s2.startsWith(ChatServer.UPDATE_USERS_LIST))
+                if (s2.startsWith(ChatServer.UPDATE_USERS_LIST)) {
                     updateOnlineUsers(s2);
-                else if (s2.equals(ChatServer.LOGOUT_COMMAND))
+                } else if (s2.equals(ChatServer.LOGOUT_COMMAND)) {
                     break;
-                else
-                    client.broadcastArea.append("\n" + s2);
-                int lineOffset = client.broadcastArea.getLineStartOffset(client.broadcastArea.getLineCount() - 1);
-                client.broadcastArea.setCaretPosition(lineOffset);
+                } else {
+                    client.getBroadcastArea().append("\n" + s2);
+                }
+                int lineOffset = client
+                        .getBroadcastArea()
+                        .getLineStartOffset(client.getBroadcastArea()
+                                .getLineCount() - 1);
+                client.getBroadcastArea().setCaretPosition(lineOffset);
             } catch (Exception e) {
-                client.broadcastArea.append("\nClientThread run : " + e);
+                client.getBroadcastArea().append("\nClientThread run : " + e);
             }
         }
         while (true);
     }
-
     /**
      * Оновлює список користувачів у клієнтському інтерфейсі.
+     *
      * @param usersListMessage повідомлення зі списком користувачів
      */
-    public void updateOnlineUsers(String usersListMessage) {
-        Vector ulist = new Vector();
+    public void updateOnlineUsers(final String usersListMessage) {
+        Vector<String> ulist = new Vector<>();
 
-        usersListMessage = usersListMessage.replace("[", "");
-        usersListMessage = usersListMessage.replace("]", "");
-        usersListMessage = usersListMessage.replace(ChatServer.UPDATE_USERS_LIST, "");
-        StringTokenizer st = new StringTokenizer(usersListMessage, ",");
+        String cleanedMessage = usersListMessage
+                .replace("[", "")
+                .replace("]", "")
+                .replace(ChatServer.UPDATE_USERS_LIST, "");
+
+        StringTokenizer st = new StringTokenizer(cleanedMessage, ",");
 
         while (st.hasMoreTokens()) {
             String temp = st.nextToken();
             ulist.add(temp);
         }
-        client.onlineUsersList.setListData(ulist);
+        client.getOnlineUsersList().setListData(ulist);
     }
+
 }

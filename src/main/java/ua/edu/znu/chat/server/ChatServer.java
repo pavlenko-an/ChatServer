@@ -11,37 +11,41 @@ import java.util.ArrayList;
  */
 public class ChatServer {
     /**
-     * Список активних клієнтських сокетів
+     * Порт для з’єднання.
      */
-    ArrayList clientSockets = new ArrayList();
+    public static final int SERVER_PORT = 10;
 
     /**
-     * Список імен користувачів
+     * Службове повідомлення для оновлення списку користувачів.
      */
-    ArrayList usernames = new ArrayList();
-    /**
-     * Серверний сокет
-     */
-    ServerSocket serverSocket;
-    /**
-     * Тимчасовий клієнтський сокет
-     */
-    Socket socket;
+    public static final String UPDATE_USERS_LIST = "updateuserslist:";
 
     /**
-     * Порт для з’єднання
+     * Службове повідомлення для виходу користувача.
      */
-    public final static int SERVER_PORT = 10;
+    public static final String LOGOUT_COMMAND = "@@logoutme@@:";
+
 
     /**
-     * Службове повідомлення для оновлення списку користувачів
+     * Список активних клієнтських сокетів.
      */
-    public final static String UPDATE_USERS_LIST = "updateuserslist:";
+    private ArrayList<Socket> clientSockets = new ArrayList<>();
 
     /**
-     * Службове повідомлення для виходу користувача
+     * Список імен користувачів.
      */
-    public final static String LOGOUT_COMMAND = "@@logoutme@@:";
+    private ArrayList<String> usernames = new ArrayList<>();
+
+    /**
+     * Серверний сокет.
+     */
+    private ServerSocket serverSocket;
+
+    /**
+     * Тимчасовий клієнтський сокет.
+     */
+    private Socket socket;
+
 
     /**
      * Конструктор, який запускає сервер та приймає нові підключення.
@@ -52,20 +56,94 @@ public class ChatServer {
             System.out.println("Server Started " + serverSocket);
             while (true) {
                 socket = serverSocket.accept();
-                Runnable r = new ClientHandler(socket, clientSockets, usernames);
+                Runnable r =
+                        new ClientHandler(socket, clientSockets, usernames);
                 Thread t = new Thread(r);
                 t.start();
-//	System.out.println("Total alive clients : "+ss.);
             }
         } catch (Exception e) {
             System.err.println("Server constructor" + e);
         }
     }
+    /**
+     * Повертає список клієнтських сокетів.
+     *
+     * @return список клієнтських сокетів
+     */
+    public ArrayList<Socket> getClientSockets() {
+        return clientSockets;
+    }
+
+    /**
+     * Встановлює список клієнтських сокетів.
+     *
+     * @param newClientSockets новий список клієнтських сокетів
+     */
+    public void setClientSockets(final ArrayList<Socket> newClientSockets) {
+        this.clientSockets = newClientSockets;
+    }
+
+    /**
+     * Повертає список імен користувачів.
+     *
+     * @return список імен користувачів
+     */
+    public ArrayList<String> getUsernames() {
+        return usernames;
+    }
+
+    /**
+     * Встановлює список імен користувачів.
+     *
+     * @param newUsernames новий список імен користувачів
+     */
+    public void setUsernames(final ArrayList<String> newUsernames) {
+        this.usernames = newUsernames;
+    }
+
+    /**
+     * Повертає серверний сокет.
+     *
+     * @return серверний сокет
+     */
+    public ServerSocket getServerSocket() {
+        return serverSocket;
+    }
+
+    /**
+     * Встановлює серверний сокет.
+     *
+     * @param newServerSocket новий серверний сокет
+     */
+    public void setServerSocket(final ServerSocket newServerSocket) {
+        this.serverSocket = newServerSocket;
+    }
+
+    /**
+     * Повертає клієнтський сокет.
+     *
+     * @return клієнтський сокет
+     */
+    public Socket getSocket() {
+        return socket;
+    }
+
+    /**
+     * Встановлює клієнтський сокет.
+     *
+     * @param newSocket новий клієнтський сокет
+     */
+    public void setSocket(final Socket newSocket) {
+        this.socket = newSocket;
+    }
 
     /**
      * Точка входу для запуску серверної частини.
+     *
+     * @param args аргументи командного рядка
      */
-    public static void main(String[] args) {
+    public static void main(final String[] args) {
         new ChatServer();
     }
+
 }

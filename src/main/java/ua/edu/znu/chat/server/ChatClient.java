@@ -356,9 +356,11 @@ public class ChatClient implements ActionListener {
      *
      * @param args аргументи командного рядка
      */
-    public static void main(final String[] args) {
+    public static void main(String[] args) {
+        new ChatClient();
         new ChatClient();
     }
+
     /**
      * Обробляє натискання кнопок у клієнтському інтерфейсі.
      * В залежності від кнопки виконує відповідну дію:
